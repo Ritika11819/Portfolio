@@ -482,6 +482,50 @@ footer p{ color:var(--muted-dim); font-size:12px; font-family:var(--font-mono); 
 #back-top{ margin-top:22px; background:none; border:1px solid var(--glass-border); color:var(--muted); border-radius:999px; padding:10px 20px; font-family:var(--font-mono); font-size:11px; cursor:pointer; transition:.3s; }
 #back-top:hover{ color:var(--cyan); border-color:var(--cyan); }
 
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    text-align: center;
+  }
+  .hero-name {
+    white-space: normal;
+  }
+  .hero-desc {
+    margin: 24px auto 0;
+  }
+  .hero-buttons {
+    justify-content: center;
+  }
+  #about .about-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  #about-canvas {
+    height: 300px;
+  }
+  nav {
+    padding: 15px 20px;
+  }
+  .nav-right {
+    gap: 15px;
+  }
+  .resume-btn-nav {
+    margin-right: 0;
+  }
+  section {
+    padding: 80px 0;
+  }
+}
+@media (max-width: 480px) {
+  .wrap {
+    padding: 0 20px;
+  }
+  h2.section-title {
+    font-size: 28px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce){
   *{ animation-duration:0.001s !important; transition-duration:0.001s !important; }
 }
@@ -1009,13 +1053,43 @@ skillData.forEach(([name,ring,idx])=>{
 let orbitAngle=0;
 function animateOrbit(){
   orbitAngle += 0.0016;
+  const rect = orbitEl.getBoundingClientRect();
+  const width = rect.width;
+  const scale = Math.min(1, width / 620);
+  
+  const currentCx = width / 2;
+  const currentCy = 280 * scale;
+  const r0 = 150 * scale;
+  const r1 = 240 * scale;
+  
+  const rings = orbitEl.querySelectorAll('.orbit-ring');
+  if (rings[0]) {
+    rings[0].style.width = (r0 * 2) + 'px';
+    rings[0].style.height = (r0 * 2) + 'px';
+  }
+  if (rings[1]) {
+    rings[1].style.width = (r1 * 2) + 'px';
+    rings[1].style.height = (r1 * 2) + 'px';
+  }
+  
+  const core = orbitEl.querySelector('.orbit-core');
+  if (core) {
+    core.style.width = (120 * scale) + 'px';
+    core.style.height = (120 * scale) + 'px';
+    core.style.fontSize = (11 * scale) + 'px';
+  }
+
+  orbitEl.style.height = (560 * scale) + 'px';
+
   document.querySelectorAll('.skill-chip').forEach(chip=>{
     const dir = chip.dataset.ring==='1'?1:-1;
     const a = parseFloat(chip.dataset.angle) + orbitAngle*dir*(chip.dataset.ring==='1'?1:0.7);
-    const r = parseFloat(chip.dataset.r);
-    const x = cx + Math.cos(a)*r;
-    const y = cy + Math.sin(a)*r*0.62;
-    chip.style.left=x+'px'; chip.style.top=y+'px';
+    const r = parseFloat(chip.dataset.r) * scale;
+    const x = currentCx + Math.cos(a)*r;
+    const y = currentCy + Math.sin(a)*r*0.62;
+    chip.style.left = x + 'px';
+    chip.style.top = y + 'px';
+    chip.style.transform = `translate(-50%, -50%) scale(${scale})`;
   });
   requestAnimationFrame(animateOrbit);
 }
